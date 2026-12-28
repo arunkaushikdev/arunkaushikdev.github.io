@@ -48,4 +48,48 @@
       navigator.clipboard.writeText(email).then(done, done);
     } else { done(); }
   });
+
+  /* Stagger cards in the same row */
+  $$('.apps .app').forEach(function (el, i) { if (i % 3) el.classList.add('d' + (i % 3) * 2); });
+
+  /* Rotating hero words */
+  var swap = $('#swap');
+  if (swap && !reduce) {
+    var words = ['web apps', 'mobile apps', 'desktop apps'], w = 0;
+    setInterval(function () {
+      swap.className = 'out';
+      setTimeout(function () {
+        w = (w + 1) % words.length;
+        swap.textContent = words[w];
+        swap.className = 'pre';
+        void swap.offsetWidth;
+        swap.className = '';
+      }, 350);
+    }, 2400);
+  }
+
+  /* Card spotlight follows the pointer */
+  $$('.app, .feature').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--x', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--y', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* Timeline fill and active nav link */
+  var line = $('.timeline'), links = $$('.nav-links a[href^="#"]:not(.btn)');
+  function track() {
+    var mid = window.innerHeight * 0.7;
+    if (line) {
+      var r = line.getBoundingClientRect();
+      line.style.setProperty('--fill', reduce ? 1 : Math.max(0, Math.min(1, (mid - r.top) / r.height)));
+    }
+    links.forEach(function (a) {
+      var s = $(a.getAttribute('href')).getBoundingClientRect();
+      a.classList.toggle('on', s.top <= mid / 2 && s.bottom > mid / 2);
+    });
+  }
+  window.addEventListener('scroll', track, { passive: true });
+  track();
 })();
